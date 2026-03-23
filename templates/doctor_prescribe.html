@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+{% block title %}Prescribe Medicine - MediConnect{% endblock %}
+
+{% block content %}
+<div class="container py-5 mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6" data-aos="zoom-in">
+            <div class="card premium-card border-0">
+                <div class="card-header bg-primary text-white pt-4 pb-3 px-4 border-0 rounded-top" style="border-radius: 16px 16px 0 0;">
+                    <div class="d-flex align-items-center">
+                        <i class="fa-solid fa-file-prescription fs-3 me-3 text-white-50"></i>
+                        <div>
+                            <h4 class="fw-bold mb-0">Write Prescription</h4>
+                            <p class="mb-0 text-white-50 small">Patient: <span class="text-white">{{ appointment.patient.name }}</span> | {{ appointment.date.strftime('%b %d, %Y') }}</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body p-5">
+                    {% if appointment.patient.vitals %}
+                    <div class="mb-4 p-3 bg-light rounded-3 d-flex justify-content-between align-items-center shadow-sm">
+                        {% set v = appointment.patient.vitals[-1] %}
+                        <div>
+                            <h6 class="fw-bold mb-1 text-dark"><i class="fa-solid fa-heart-pulse text-danger me-2"></i>Recent Vitals</h6>
+                            <span class="small text-muted">{{ v.date.strftime('%b %d, %H:%M') }}</span>
+                        </div>
+                        <div class="d-flex gap-2">
+                            <span class="badge bg-white text-danger border border-danger border-opacity-25 px-2 py-1">BP: {{ v.blood_pressure or '--' }}</span>
+                            <span class="badge bg-white text-warning border border-warning border-opacity-25 px-2 py-1">HR: {{ v.heart_rate or '--' }}</span>
+                            <span class="badge bg-white text-info border border-info border-opacity-25 px-2 py-1">WT: {{ v.weight or '--' }}</span>
+                        </div>
+                    </div>
+                    {% endif %}
+                    
+                    {% if appointment.prescriptions %}
+                    <div class="mb-4">
+                        <h6 class="fw-bold text-muted text-uppercase small mb-3">Existing Medicines</h6>
+                        <ul class="list-group list-group-flush mb-4 border-bottom pb-2">
+                            {% for rx in appointment.prescriptions %}
+                            <li class="list-group-item px-0 d-flex justify-content-between align-items-center border-0 py-1 bg-transparent">
+                                <div><i class="fa-solid fa-pills text-primary me-2 opacity-75"></i> <strong class="text-dark">{{ rx.medicine_name }}</strong></div>
+                                <span class="badge bg-light text-secondary border">{{ rx.dosage }} | {{ rx.timing }} | {{ rx.duration }} days</span>
+                            </li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                    {% endif %}
+
+                    <form method="POST">
+                        <div class="mb-3">
+                            <label class="form-label fw-medium text-secondary">Medicine Name</label>
+                            <input type="text" name="medicine_name" class="form-control" placeholder="e.g. Paracetamol 500mg" required autofocus>
+                        </div>
+                            <div class="col-md-4">
+                                <label class="form-label fw-medium text-secondary">Dosage</label>
+                                <input type="text" name="dosage" class="form-control" placeholder="e.g. 1 Tablet" required>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label fw-medium text-secondary">Timing</label>
+                                <select name="timing" class="form-select" required>
+                                    <option value="Morning (After Breakfast)">Morning</option>
+                                    <option value="Afternoon (After Lunch)">Afternoon</option>
+                                    <option value="Night (After Dinner)">Night</option>
+                                    <option value="Morning & Night">Morning & Night</option>
+                                    <option value="Thrice a Day">Thrice a Day</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label fw-medium text-secondary">Duration (Days)</label>
+                                <input type="number" name="duration" class="form-control" value="7" min="1" max="365" required>
+                            </div>
+                        </div>
+                        <div class="d-flex gap-3 pt-2">
+                            <a href="{{ url_for('doctor.dashboard') }}" class="btn btn-light rounded-pill px-4 fw-medium text-secondary border">Cancel</a>
+                            <button type="submit" class="btn btn-primary flex-grow-1 rounded-pill fw-bold shadow-sm">
+                                <i class="fa-solid fa-plus me-1"></i> Add Medicine
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

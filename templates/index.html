@@ -1,0 +1,127 @@
+{% extends 'base.html' %}
+{% block title %}MediConnect - Modern Healthcare Platform{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section text-center text-lg-start position-relative">
+    <div class="hero-shape"></div>
+    <div class="container position-relative z-1">
+        <div class="row align-items-center min-vh-75" style="min-height: 70vh;">
+            <div class="col-lg-6" data-aos="fade-right">
+                <span
+                    class="badge bg-primary bg-opacity-10 text-primary px-3 py-2 mb-3 rounded-pill border border-primary border-opacity-25 shadow-sm">
+                    <i class="fa-solid fa-star me-1 text-warning"></i> Trusted Healthcare
+                </span>
+                <h1 class="display-4 fw-bolder mb-4 text-dark" style="letter-spacing: -1px;">
+                    Find the Best <br>
+                    <span class="text-primary">Doctors Near You</span>
+                </h1>
+                <p class="lead text-secondary mb-5 pe-lg-5 fw-normal">
+                    Connect with top-rated medical professionals, book appointments seamlessly, and manage your health
+                    history—all in one place.
+                </p>
+                <div class="d-flex flex-wrap gap-3 justify-content-center justify-content-lg-start">
+                    <a href="{{ url_for('browse_doctors') }}"
+                        class="btn btn-primary btn-lg rounded-pill px-5 shadow border-0"
+                        style="padding-top: 14px; padding-bottom: 14px;">
+                        Find Doctors
+                    </a>
+                    <a href="{{ url_for('auth.login') }}"
+                        class="btn btn-outline-primary bg-white btn-lg rounded-pill px-5 shadow-sm fw-medium"
+                        style="padding-top: 14px; padding-bottom: 14px;">
+                        Book Appointment
+                    </a>
+                </div>
+            </div>
+            <div class="col-lg-6 d-none d-lg-block text-center mt-5 mt-lg-0" data-aos="fade-left" data-aos-delay="200">
+                <div class="position-relative d-inline-block">
+                    <!-- Illustration using free SVGs -->
+                    <img src="{{ url_for('static', filename='images/doctor.png') }}" alt="Medical Illustration"
+                        class="img-fluid" style="max-height: 500px; filter: drop-shadow(0 20px 30px rgba(0,0,0,0.1));">
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Features Section -->
+<section class="py-5 bg-white border-top">
+    <div class="container py-5">
+        <div class="text-center mb-5" data-aos="fade-up">
+            <h2 class="fw-bolder">Intelligent Healthcare Features</h2>
+            <p class="text-muted fs-5">Everything you need to manage your health efficiently.</p>
+        </div>
+
+        <div class="row g-4">
+            <!-- Feature 1 -->
+            <div class="col-md-6 col-lg-3" data-aos="fade-up" data-aos-delay="100">
+                <div class="premium-card p-4 h-100 text-center">
+                    <div class="icon-box bg-primary bg-opacity-10 text-primary mx-auto mb-4">
+                        <i class="fa-solid fa-user-doctor"></i>
+                    </div>
+                    <h5 class="fw-bold">Search Doctors</h5>
+                    <p class="text-muted small mb-0">Find specialists near your city based on your symptoms and needs.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Feature 2 -->
+            <div class="col-md-6 col-lg-3" data-aos="fade-up" data-aos-delay="200">
+                <div class="premium-card p-4 h-100 text-center">
+                    <div class="icon-box bg-success bg-opacity-10 text-success mx-auto mb-4">
+                        <i class="fa-regular fa-calendar-check"></i>
+                    </div>
+                    <h5 class="fw-bold">Book Appointment</h5>
+                    <p class="text-muted small mb-0">Easily schedule and manage your visits with preferred doctors.</p>
+                </div>
+            </div>
+
+            <!-- Feature 3 -->
+            <div class="col-md-6 col-lg-3" data-aos="fade-up" data-aos-delay="300">
+                <div class="premium-card p-4 h-100 text-center">
+                    <div class="icon-box bg-warning bg-opacity-10 text-warning mx-auto mb-4">
+                        <i class="fa-solid fa-microscope"></i>
+                    </div>
+                    <h5 class="fw-bold">Symptom Checker</h5>
+                    <p class="text-muted small mb-0">Input your symptoms to get smart recommendations on who to visit.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Feature 4 -->
+            <div class="col-md-6 col-lg-3" data-aos="fade-up" data-aos-delay="400">
+                <div class="premium-card p-4 h-100 text-center">
+                    <div class="icon-box bg-info bg-opacity-10 text-info mx-auto mb-4">
+                        <i class="fa-solid fa-file-medical"></i>
+                    </div>
+                    <h5 class="fw-bold">Medical History</h5>
+                    <p class="text-muted small mb-0">Track your past diagnoses, prescriptions, and health records
+                        securely.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Call to Action -->
+<section class="py-5" style="background: linear-gradient(135deg, var(--primary-color) 0%, #084298 100%);">
+    <div class="container py-5 text-center text-white" data-aos="zoom-in">
+        <h2 class="fw-bold mb-3">Ready to Join MediConnect?</h2>
+        <p class="lead mb-4 opacity-75">Connect with the best doctors and get premium healthcare services.</p>
+        <div class="d-flex flex-wrap justify-content-center gap-3">
+            <a href="{{ url_for('auth.register_patient') }}"
+                class="btn btn-light btn-lg rounded-pill px-5 text-primary fw-bold shadow">
+                Create Patient Account
+            </a>
+            <a href="{{ url_for('auth.register_doctor') }}"
+                class="btn btn-outline-light btn-lg rounded-pill px-5 fw-medium">
+                Join as Doctor
+            </a>
+            <a href="{{ url_for('auth.register_store') }}"
+                class="btn btn-outline-light btn-lg rounded-pill px-5 fw-medium">
+                Partner Pharmacy
+            </a>
+        </div>
+    </div>
+</section>
+{% endblock %}

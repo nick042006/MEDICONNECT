@@ -1,0 +1,186 @@
+{% extends 'base.html' %}
+
+{% block title %}Admin Dashboard - MediConnect{% endblock %}
+
+{% block content %}
+<div class="container py-5 mt-4">
+    <div class="row mb-5">
+        <div class="col-12 text-center position-relative" data-aos="fade-down">
+            <h1 class="display-5 fw-bold text-dark mb-2">Admin Dashboard</h1>
+            <p class="text-muted">Manage doctor verifications and platform security</p>
+            <div class="position-absolute top-0 end-0 mt-2 me-3">
+                <a href="{{ url_for('admin.logout') }}" class="btn btn-outline-danger btn-sm rounded-pill px-4 shadow-sm fw-medium">
+                    <i class="fa-solid fa-right-from-bracket me-2"></i>Sign Out
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4 mb-5">
+        <div class="col-12" data-aos="fade-up">
+            <div class="card premium-card border-0 shadow-sm">
+                <div class="card-header bg-white border-bottom-0 pt-4 pb-2 px-4">
+                    <h4 class="fw-bold mb-0 text-warning"><i class="fa-solid fa-hourglass-half me-2"></i>Pending Verifications</h4>
+                </div>
+                <div class="card-body p-4">
+                    {% if unverified %}
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle">
+                                <thead class="table-light text-muted small text-uppercase">
+                                    <tr>
+                                        <th>Doctor Name</th>
+                                        <th>Specialty / Location</th>
+                                        <th>Medical License</th>
+                                        <th>Experience</th>
+                                        <th class="text-end">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for doc in unverified %}
+                                    <tr>
+                                        <td>
+                                            <div class="d-flex align-items-center">
+                                                <div class="bg-warning bg-opacity-10 text-warning rounded-circle d-flex justify-content-center align-items-center me-3" style="width: 40px; height: 40px;">
+                                                    <i class="fa-solid fa-user-doctor"></i>
+                                                </div>
+                                                <div>
+                                                    <p class="mb-0 fw-bold">{{ doc.name }}</p>
+                                                    <small class="text-muted">{{ doc.email }}</small>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <p class="mb-0 fw-medium">{{ doc.specialization }}</p>
+                                            <small class="text-muted">{{ doc.city }}</small>
+                                        </td>
+                                        <td>
+                                            <span class="font-monospace fw-bold bg-light px-2 py-1 border rounded text-dark">{{ doc.medical_license }}</span>
+                                        </td>
+                                        <td>{{ doc.experience }} years</td>
+                                        <td class="text-end">
+                                            <form action="{{ url_for('admin.verify_doctor', doctor_id=doc.id) }}" method="POST" class="d-inline">
+                                                <button type="submit" class="btn btn-success btn-sm rounded-pill px-3 shadow-sm fw-medium">
+                                                    <i class="fa-solid fa-check me-1"></i> Verify
+                                                </button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="text-center py-4">
+                            <i class="fa-solid fa-check-double text-success fs-1 mb-3 opacity-50"></i>
+                            <h5 class="text-muted">All caught up!</h5>
+                            <p class="text-secondary small">No doctors are pending verification at the moment.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Verified Medical Stores Section -->
+    <div class="row g-4 mb-5">
+        <div class="col-12" data-aos="fade-up" data-aos-delay="50">
+            <div class="card premium-card border-0 shadow-sm">
+                <div class="card-header bg-white border-bottom-0 pt-4 pb-2 px-4 d-flex justify-content-between align-items-center">
+                    <h4 class="fw-bold mb-0 text-primary"><i class="fa-solid fa-prescription-bottle-medical me-2"></i>Pending Store Verifications</h4>
+                </div>
+                <div class="card-body p-4">
+                    {% if unverified_stores %}
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle">
+                                <thead class="table-light text-muted small text-uppercase">
+                                    <tr>
+                                        <th>Store Details</th>
+                                        <th>Location</th>
+                                        <th>License Number</th>
+                                        <th class="text-end">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for store in unverified_stores %}
+                                    <tr>
+                                        <td>
+                                            <div class="d-flex align-items-center">
+                                                <div class="bg-primary bg-opacity-10 text-primary rounded-circle d-flex justify-content-center align-items-center me-3" style="width: 40px; height: 40px;">
+                                                    <i class="fa-solid fa-store"></i>
+                                                </div>
+                                                <div>
+                                                    <p class="mb-0 fw-bold">{{ store.name }}</p>
+                                                    <small class="text-muted">{{ store.email }}</small>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <p class="mb-0 fw-medium">{{ store.city }}</p>
+                                            <small class="text-muted">{{ store.address }}</small>
+                                        </td>
+                                        <td>
+                                            <span class="font-monospace fw-bold bg-light px-2 py-1 border rounded text-dark">{{ store.license_number }}</span>
+                                        </td>
+                                        <td class="text-end">
+                                            <form action="{{ url_for('admin.verify_store', store_id=store.id) }}" method="POST" class="d-inline">
+                                                <button type="submit" class="btn btn-primary btn-sm rounded-pill px-3 shadow-sm fw-medium">
+                                                    <i class="fa-solid fa-check me-1"></i> Verify Store
+                                                </button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="text-center py-4">
+                            <i class="fa-solid fa-store-slash text-secondary fs-1 mb-3 opacity-50"></i>
+                            <p class="text-secondary small">No medical stores pending verification.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Verified Doctors Section -->
+    <div class="row g-4">
+        <div class="col-12" data-aos="fade-up" data-aos-delay="100">
+            <div class="card premium-card border-0 shadow-sm">
+                <div class="card-header bg-white border-bottom-0 pt-4 pb-2 px-4">
+                    <h5 class="fw-bold mb-0 text-success"><i class="fa-solid fa-user-check me-2"></i>Recently Verified Doctors</h5>
+                </div>
+                <div class="card-body p-4">
+                    {% if verified %}
+                        <div class="table-responsive">
+                            <table class="table align-middle">
+                                <tbody>
+                                    {% for doc in verified %}
+                                    <tr>
+                                        <td>
+                                            <div class="d-flex align-items-center">
+                                                <div class="bg-success bg-opacity-10 text-success rounded-circle d-flex justify-content-center align-items-center me-3" style="width: 35px; height: 35px;">
+                                                    <i class="fa-solid fa-check"></i>
+                                                </div>
+                                                <span class="fw-medium">{{ doc.name }}</span>
+                                                <span class="text-muted small ms-2">({{ doc.specialization }})</span>
+                                            </div>
+                                        </td>
+                                        <td class="text-end text-muted small">
+                                            License: <span class="font-monospace">{{ doc.medical_license }}</span>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <p class="text-muted small mb-0">No verified doctors yet.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

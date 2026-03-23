@@ -1,0 +1,215 @@
+{% extends 'base.html' %}
+
+{% block title %}MediConnect - Premium Pharmacy{% endblock %}
+
+{% block head %}
+<style>
+    /* Premium Pharmacy Specific Styles */
+    .pharmacy-hero {
+        background: linear-gradient(135deg, rgba(13, 110, 253, 0.05) 0%, rgba(13, 202, 240, 0.05) 100%);
+        border-radius: 1.5rem;
+        position: relative;
+        overflow: hidden;
+    }
+    .pharmacy-hero::after {
+        content: '';
+        position: absolute;
+        top: -50%;
+        right: -10%;
+        width: 300px;
+        height: 300px;
+        background: radial-gradient(circle, rgba(13, 110, 253, 0.1) 0%, transparent 70%);
+        border-radius: 50%;
+        z-index: 0;
+    }
+    .search-wrapper {
+        box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+        border: 2px solid transparent;
+        transition: all 0.3s ease;
+    }
+    .search-wrapper:focus-within {
+        border-color: rgba(13, 110, 253, 0.4);
+        box-shadow: 0 15px 40px rgba(13, 110, 253, 0.1);
+    }
+    .medicine-card {
+        transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+        border: 1px solid rgba(0,0,0,0.05);
+    }
+    .medicine-card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 20px 40px rgba(0,0,0,0.08) !important;
+        border-color: rgba(13, 110, 253, 0.2);
+    }
+    .add-btn {
+        transition: all 0.3s ease;
+        overflow: hidden;
+        position: relative;
+    }
+    .add-btn .icon-anim {
+        transition: transform 0.3s ease;
+    }
+    .add-btn:hover .icon-anim {
+        transform: scale(1.2) rotate(15deg);
+    }
+    /* Simple JS fade out for filtered items */
+    .fade-list {
+        transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+    .d-none-soft {
+        opacity: 0 !important;
+        transform: scale(0.95);
+        pointer-events: none;
+        position: absolute;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+
+    <!-- Hero Section -->
+    <div class="pharmacy-hero p-5 mb-5 shadow-sm" data-aos="fade-down">
+        <div class="row align-items-center position-relative" style="z-index: 1;">
+            <div class="col-lg-7">
+                <span class="badge bg-primary bg-opacity-10 text-primary px-3 py-2 rounded-pill mb-3 fw-bold shadow-sm d-inline-flex align-items-center"><i class="fa-solid fa-store me-2"></i> {{ store.name }}</span>
+                <h1 class="display-4 fw-bold text-dark mb-3">Shopping at <span class="text-primary">{{ store.name }}</span></h1>
+                <p class="lead text-muted mb-4 pe-lg-5">Explore this store's curated selection of verified, high-quality medicines. Delivered safely and securely from {{ store.city }}.</p>
+                
+                <div class="d-flex flex-wrap gap-3">
+                    <a href="{{ url_for('patient.cart') }}" class="btn btn-primary rounded-pill px-4 py-3 fw-bold shadow-sm d-flex align-items-center">
+                        <i class="fa-solid fa-cart-shopping me-2"></i> View Cart
+                        {% if cart_count > 0 %}
+                        <span class="badge bg-white text-primary rounded-pill ms-2 shadow-sm">{{ cart_count }}</span>
+                        {% endif %}
+                    </a>
+                    <a href="{{ url_for('patient.stores') }}" class="btn btn-outline-secondary rounded-pill px-4 py-3 fw-bold d-flex align-items-center bg-white">
+                        <i class="fa-solid fa-arrow-left me-2"></i> Change Store
+                    </a>
+                    <a href="{{ url_for('patient.orders') }}" class="btn btn-outline-info rounded-pill px-4 py-3 fw-bold d-flex align-items-center bg-white text-dark border-info">
+                        <i class="fa-solid fa-clock-rotate-left me-2"></i> Order History
+                    </a>
+                </div>
+            </div>
+            <div class="col-lg-5 text-center mt-5 mt-lg-0 d-none d-md-block">
+                <!-- Decorative Icon or illustration -->
+                <i class="fa-solid fa-prescription-bottle-medical display-1 text-primary opacity-25" style="font-size: 10rem;"></i>
+            </div>
+        </div>
+    </div>
+
+    <!-- Live Search & Filtering -->
+    <div class="row mb-5 justify-content-center" data-aos="fade-up" data-aos-delay="100">
+        <div class="col-md-8 col-lg-6">
+            <div class="search-wrapper bg-white rounded-pill p-2 d-flex align-items-center">
+                <div class="px-3 text-muted border-end">
+                    <i class="fa-solid fa-magnifying-glass fs-5"></i>
+                </div>
+                <input type="text" id="medicineSearch" class="form-control border-0 shadow-none px-3 fw-medium bg-transparent" placeholder="Search for medicines, relief, vitamins...">
+                <button class="btn btn-primary rounded-pill px-4 fw-bold" onclick="document.getElementById('medicineSearch').focus()">Search</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Medicine Grid -->
+    <div class="row g-4 position-relative" id="medicineGrid">
+        {% for inv in inventories %}
+        <div class="col-12 col-md-6 col-lg-4 medicine-item fade-list" data-name="{{ inv.medicine.name | lower }}" data-aos="fade-up" data-aos-delay="{{ loop.index0 * 50 }}">
+            <div class="card h-100 medicine-card bg-white rounded-4 overflow-hidden">
+                <!-- Image Container -->
+                <div class="ratio ratio-4x3 position-relative bg-light">
+                    {% if inv.medicine.image_url %}
+                    <img src="{{ inv.medicine.image_url }}" class="card-img-top object-fit-cover" alt="{{ inv.medicine.name }}" loading="lazy">
+                    {% else %}
+                    <div class="d-flex align-items-center justify-content-center w-100 h-100 placeholder-glow">
+                        <i class="fa-solid fa-pills display-3 text-secondary opacity-25"></i>
+                    </div>
+                    {% endif %}
+                    
+                    <!-- Stock Badge overlay -->
+                    <div class="position-absolute top-0 end-0 p-3">
+                        {% if inv.stock > 0 %}
+                            {% if inv.stock < 20 %}
+                            <span class="badge bg-warning text-dark border border-warning shadow-sm rounded-pill px-3 py-2 fw-bold"><i class="fa-solid fa-fire me-1"></i> Low Stock</span>
+                            {% else %}
+                            <span class="badge bg-success bg-opacity-75 text-white border border-light shadow-sm rounded-pill px-3 py-2"><i class="fa-solid fa-check me-1"></i> In Stock</span>
+                            {% endif %}
+                        {% else %}
+                        <span class="badge bg-danger shadow-sm rounded-pill px-3 py-2 fw-bold">Out of Stock</span>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <div class="card-body p-4 d-flex flex-column">
+                    <div class="d-flex justify-content-between align-items-start mb-2 gap-2">
+                        <h5 class="card-title fw-bold mb-0 text-dark">{{ inv.medicine.name }}</h5>
+                        <h4 class="fw-bold text-primary mb-0">${{ "%.2f"|format(inv.price) }}</h4>
+                    </div>
+                    <p class="card-text text-muted small flex-grow-1 mt-2 line-clamp-3" style="display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;">{{ inv.medicine.description }}</p>
+                    
+                    <div class="mt-4 pt-4 border-top">
+                        <form action="{{ url_for('patient.add_to_cart', store_id=store.id, medicine_id=inv.medicine.id) }}" method="POST" class="m-0">
+                            {% if inv.stock > 0 %}
+                            <button type="submit" class="btn btn-outline-primary w-100 rounded-pill py-2 fw-bold add-btn d-flex justify-content-center align-items-center gap-2">
+                                <i class="fa-solid fa-cart-plus icon-anim"></i> Add to Cart
+                            </button>
+                            {% else %}
+                            <button type="button" class="btn btn-light w-100 rounded-pill py-2 fw-medium text-muted" disabled>Currently Unavailable</button>
+                            {% endif %}
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <div class="col-12 text-center py-5" data-aos="fade-in">
+            <div class="bg-light rounded-4 p-5 d-inline-block shadow-sm">
+                <i class="fa-solid fa-box-open display-1 text-primary opacity-50 mb-4"></i>
+                <h3 class="text-dark fw-bold">Store is Empty</h3>
+                <p class="text-secondary mb-0">We are currently restocking our inventory. Check back soon!</p>
+            </div>
+        </div>
+        {% endfor %}
+        
+        <!-- No Results Fallback (Hidden by JS) -->
+        <div class="col-12 text-center py-5 d-none" id="noResultsMsg">
+            <i class="fa-solid fa-magnifying-glass display-3 text-muted opacity-25 mb-3"></i>
+            <h4 class="text-muted fw-bold">No medicines found</h4>
+            <p class="text-secondary">Try adjusting your search terms.</p>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const searchInput = document.getElementById('medicineSearch');
+        const items = document.querySelectorAll('.medicine-item');
+        const noResults = document.getElementById('noResultsMsg');
+
+        searchInput.addEventListener('input', function() {
+            const query = this.value.toLowerCase().trim();
+            let visibleCount = 0;
+
+            items.forEach(item => {
+                const name = item.getAttribute('data-name');
+                if (name.includes(query)) {
+                    item.classList.remove('d-none-soft');
+                    // Ensure space is restored immediately layout-wise, then fade in
+                    setTimeout(() => { item.style.position = 'relative'; }, 10);
+                    visibleCount++;
+                } else {
+                    item.classList.add('d-none-soft');
+                }
+            });
+
+            if (visibleCount === 0 && items.length > 0) {
+                noResults.classList.remove('d-none');
+            } else {
+                noResults.classList.add('d-none');
+            }
+        });
+    });
+</script>
+{% endblock %}

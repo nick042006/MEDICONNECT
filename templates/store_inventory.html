@@ -1,0 +1,135 @@
+{% extends 'base.html' %}
+{% block title %}Manage Inventory - MediConnect{% endblock %}
+
+{% block content %}
+<div class="container py-5 mt-4">
+    <!-- Header Section -->
+    <div class="row mb-5 align-items-center">
+        <div class="col-md-8" data-aos="fade-right">
+            <a href="{{ url_for('store.dashboard') }}" class="btn btn-outline-secondary rounded-circle mb-3 d-inline-flex align-items-center justify-content-center" style="width: 44px; height: 44px;">
+                <i class="fa-solid fa-arrow-left"></i>
+            </a>
+            <h1 class="display-5 fw-bold text-dark mb-2">Manage Inventory</h1>
+            <p class="text-muted lead mb-0">Control pricing and stock for the medicines your pharmacy offers.</p>
+        </div>
+        <div class="col-md-4 text-md-end mt-4 mt-md-0" data-aos="fade-left">
+            <button type="button" class="btn btn-primary rounded-pill px-4 py-3 fw-bold shadow-sm d-inline-flex align-items-center" data-bs-toggle="modal" data-bs-target="#addMedicineModal">
+                <i class="fa-solid fa-plus me-2"></i> Add Medicine
+            </button>
+        </div>
+    </div>
+
+    <!-- Active Inventory Section -->
+    <div class="row">
+        <div class="col-12" data-aos="fade-up" data-aos-delay="100">
+            <div class="card premium-card border-0 shadow-sm rounded-4 overflow-hidden">
+                <div class="card-header bg-white border-bottom-0 pt-4 pb-2 px-4 d-flex justify-content-between align-items-center">
+                    <h4 class="fw-bold mb-0 text-dark"><i class="fa-solid fa-boxes-stacked me-2 text-primary"></i>Current Stock</h4>
+                </div>
+                <div class="card-body p-0">
+                    {% if inventories %}
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="table-light text-muted small text-uppercase">
+                                <tr>
+                                    <th class="ps-4">Medicine</th>
+                                    <th>Image</th>
+                                    <th>Price ($)</th>
+                                    <th>Stock</th>
+                                    <th class="text-end pe-4">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for inv in inventories %}
+                                <tr>
+                                    <td class="ps-4">
+                                        <p class="mb-0 fw-bold text-dark">{{ inv.medicine.name }}</p>
+                                    </td>
+                                    <td>
+                                        {% if inv.medicine.image_url %}
+                                        <img src="{{ inv.medicine.image_url }}" alt="..." class="rounded-3 object-fit-cover shadow-sm" style="width: 50px; height: 50px;">
+                                        {% else %}
+                                        <div class="bg-light rounded-3 d-flex align-items-center justify-content-center shadow-sm" style="width: 50px; height: 50px;">
+                                            <i class="fa-solid fa-pills text-secondary fs-5"></i>
+                                        </div>
+                                        {% endif %}
+                                    </td>
+                                    <form action="{{ url_for('store.update_inventory', inventory_id=inv.id) }}" method="POST">
+                                        <td>
+                                            <div class="input-group input-group-sm w-75">
+                                                <span class="input-group-text">$</span>
+                                                <input type="number" step="0.01" min="0.01" name="price" class="form-control" value="{{ "%.2f"|format(inv.price) }}" required>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <input type="number" min="0" name="stock" class="form-control form-control-sm w-50" value="{{ inv.stock }}" required>
+                                        </td>
+                                        <td class="text-end pe-4">
+                                            <button type="submit" class="btn btn-success btn-sm rounded-pill px-3 fw-bold shadow-sm">Save</button>
+                                        </td>
+                                    </form>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="text-center py-5">
+                        <i class="fa-solid fa-box-open text-secondary fs-1 mb-3 opacity-50"></i>
+                        <p class="text-secondary mb-0">Your inventory is empty. Start adding medicines!</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block modals %}
+<!-- Add Medicine Modal -->
+<div class="modal fade" id="addMedicineModal" tabindex="-1" aria-labelledby="addMedicineModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content rounded-4 border-0 shadow-lg">
+            <div class="modal-header border-bottom-0 pb-0">
+                <h5 class="modal-title fw-bold" id="addMedicineModalLabel">Add Medicine to Inventory</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form action="{{ url_for('store.inventory') }}" method="POST">
+                <div class="modal-body p-4 pt-3">
+                    <p class="text-muted small mb-4">Select a medicine from the global catalog, set your local price, and add stock.</p>
+                    
+                    <div class="mb-3">
+                        <label class="form-label fw-medium">Medicine</label>
+                        {% if available_medicines %}
+                        <select name="medicine_id" class="form-select bg-light border-0" required>
+                            <option value="">-- Choose Medicine --</option>
+                            {% for med in available_medicines %}
+                            <option value="{{ med.id }}">{{ med.name }}</option>
+                            {% endfor %}
+                        </select>
+                        {% else %}
+                        <div class="alert alert-warning small py-2 mb-0">All available medicines are already in your inventory!</div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="row g-3">
+                        <div class="col-6">
+                            <label class="form-label fw-medium">Your Price ($)</label>
+                            <input type="number" step="0.01" min="0.01" name="price" class="form-control bg-light border-0" placeholder="10.00" required {% if not available_medicines %}disabled{% endif %}>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label fw-medium">Initial Stock</label>
+                            <input type="number" min="1" name="stock" class="form-control bg-light border-0" placeholder="50" required {% if not available_medicines %}disabled{% endif %}>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer border-top-0 pt-0 pb-4 px-4">
+                    <button type="button" class="btn btn-light rounded-pill px-4 fw-medium" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary rounded-pill px-4 fw-bold shadow-sm" {% if not available_medicines %}disabled{% endif %}>Add to Inventory</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

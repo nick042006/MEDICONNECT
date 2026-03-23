@@ -1,0 +1,113 @@
+{% extends 'base.html' %}
+
+{% block title %}MediConnect - Shopping Cart{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row mb-5">
+        <div class="col-12" data-aos="fade-down">
+            {% if store %}
+            <span class="badge bg-primary bg-opacity-10 text-primary px-3 py-2 rounded-pill mb-2 fw-bold"><i class="fa-solid fa-store me-2"></i>{{ store.name }}</span>
+            {% endif %}
+            <h1 class="display-5 fw-bold text-dark mb-2">My Shopping Cart</h1>
+            <p class="text-muted lead">Review your items before proceeding to secure checkout</p>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-8" data-aos="fade-right">
+            <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+                <div class="card-body p-0">
+                    {% if cart_items %}
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="bg-light">
+                                <tr>
+                                    <th class="ps-4 py-3 fw-semibold text-secondary">Product</th>
+                                    <th class="py-3 fw-semibold text-secondary text-center">Quantity</th>
+                                    <th class="pe-4 py-3 fw-semibold text-secondary text-end">Total</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for item in cart_items %}
+                                <tr>
+                                    <td class="ps-4 py-4">
+                                        <div class="d-flex align-items-center">
+                                            {% if item.inventory.medicine.image_url %}
+                                            <img src="{{ item.inventory.medicine.image_url }}" class="rounded-3 object-fit-cover shadow-sm me-3" width="60" height="60">
+                                            {% else %}
+                                            <div class="bg-light rounded-3 d-flex align-items-center justify-content-center me-3 shadow-sm" style="width: 60px; height: 60px;">
+                                                <i class="fa-solid fa-pills text-secondary fs-4"></i>
+                                            </div>
+                                            {% endif %}
+                                            <div>
+                                                <h6 class="mb-0 fw-bold">{{ item.inventory.medicine.name }}</h6>
+                                                <small class="text-muted">Unit: ${{ "%.2f"|format(item.inventory.price) }}</small>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="py-4 text-center fw-medium">{{ item.quantity }}</td>
+                                    <td class="pe-4 py-4 fw-bold text-end text-primary">
+                                        ${{ "%.2f"|format(item.item_total) }}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="p-5 text-center">
+                        <i class="fa-solid fa-cart-arrow-down display-1 text-muted mb-4 opacity-50"></i>
+                        <h4 class="text-muted fw-bold">Your cart is empty</h4>
+                        <p class="text-secondary mb-4">Looks like you haven't added any medicines yet.</p>
+                        <a href="{{ url_for('patient.stores') }}" class="btn btn-primary rounded-pill px-5 py-2 fw-medium shadow-sm">
+                            Browse Pharmacy
+                        </a>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4" data-aos="fade-left">
+            <div class="card border-0 shadow-sm rounded-4 position-sticky" style="top: 100px;">
+                <div class="card-body p-4 p-xl-5">
+                    <h5 class="fw-bold mb-4">Order Summary</h5>
+                    
+                    <div class="d-flex justify-content-between mb-3 text-secondary">
+                        <span>Subtotal</span>
+                        <span class="fw-medium">${{ "%.2f"|format(total_amount) }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-4 text-secondary">
+                        <span>Shipping</span>
+                        <span class="text-success fw-medium">Free</span>
+                    </div>
+                    
+                    <hr class="mb-4">
+                    
+                    <div class="d-flex justify-content-between mb-5">
+                        <span class="fw-bold fs-5">Total</span>
+                        <span class="fw-bold fs-4 text-primary">${{ "%.2f"|format(total_amount) }}</span>
+                    </div>
+
+                    {% if cart_items %}
+                    <form action="{{ url_for('patient.checkout') }}" method="POST">
+                        <button type="submit" class="btn btn-primary w-100 rounded-pill py-3 fw-bold shadow-sm d-flex justify-content-center align-items-center gap-2">
+                            Proceed to Checkout <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                    </form>
+                    {% else %}
+                    <button class="btn btn-secondary w-100 rounded-pill py-3 fw-bold" disabled>
+                        Checkout Disabled
+                    </button>
+                    {% endif %}
+                    
+                    <div class="text-center mt-3">
+                        <small class="text-muted"><i class="fa-solid fa-shield-halved me-1"></i>Secure Checkout via MediConnect</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

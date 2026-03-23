@@ -1,0 +1,93 @@
+{% extends 'base.html' %}
+
+{% block title %}MediConnect - My Orders{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row mb-5">
+        <div class="col-12" data-aos="fade-down">
+            <div class="d-flex align-items-center justify-content-between">
+                <div class="d-flex align-items-center gap-3">
+                    <a href="{{ url_for('patient.stores') }}" class="btn btn-outline-secondary rounded-circle" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center;">
+                        <i class="fa-solid fa-arrow-left"></i>
+                    </a>
+                    <h1 class="display-5 fw-bold text-primary mb-0">My Orders</h1>
+                </div>
+                <a href="{{ url_for('patient.stores') }}" class="btn btn-primary rounded-pill px-4 shadow-sm fw-medium d-none d-md-block">
+                    <i class="fa-solid fa-pills me-2"></i>Continue Shopping
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-12" data-aos="fade-up">
+            {% if orders %}
+                <div class="row g-4">
+                {% for order in orders %}
+                    <div class="col-12">
+                        <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+                            <div class="card-header bg-light border-0 py-3 px-4 d-flex flex-wrap justify-content-between align-items-center bg-opacity-75">
+                                <div class="d-flex align-items-center gap-4">
+                                    <div>
+                                        <small class="text-muted d-block mb-1 text-uppercase fw-semibold" style="font-size: 0.75rem;">Order Placed</small>
+                                        <span class="fw-medium">{{ order.date.strftime('%b %d, %Y') }}</span>
+                                    </div>
+                                    <div class="d-none d-sm-block">
+                                        <small class="text-muted d-block mb-1 text-uppercase fw-semibold" style="font-size: 0.75rem;">Total</small>
+                                        <span class="fw-medium">${{ "%.2f"|format(order.total_amount) }}</span>
+                                    </div>
+                                </div>
+                                <div class="text-end mt-2 mt-sm-0">
+                                    <span class="badge bg-success-subtle text-success rounded-pill px-3 py-2 border border-success border-opacity-25" style="letter-spacing: 0.5px;">
+                                        <i class="fa-solid fa-circle-check me-1 small"></i>{{ order.status }}
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="card-body p-0">
+                                <ul class="list-group list-group-flush">
+                                    {% for item in order.items %}
+                                    <li class="list-group-item px-4 py-4 d-flex align-items-center justify-content-between border-light">
+                                        <div class="d-flex align-items-center">
+                                            {% if item.medicine.image_url %}
+                                            <img src="{{ item.medicine.image_url }}" alt="{{ item.medicine.name }}" class="rounded-3 object-fit-cover shadow-sm me-4" width="70" height="70">
+                                            {% else %}
+                                            <div class="bg-light rounded-3 d-flex align-items-center justify-content-center me-4" style="width: 70px; height: 70px;">
+                                                <i class="fa-solid fa-pills fs-4 text-secondary"></i>
+                                            </div>
+                                            {% endif %}
+                                            <div>
+                                                <h6 class="fw-bold mb-1 fs-5 text-dark">{{ item.medicine.name }}</h6>
+                                                <div class="text-muted fs-6">
+                                                    Qty: <span class="fw-medium text-secondary">{{ item.quantity }}</span> &times; ${{ "%.2f"|format(item.price_at_purchase) }}
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="fw-bold fs-5 text-primary text-end ms-3">
+                                            ${{ "%.2f"|format(item.quantity * item.price_at_purchase) }}
+                                        </div>
+                                    </li>
+                                    {% endfor %}
+                                </ul>
+                            </div>
+                            <div class="card-footer bg-white border-top py-3 px-4 d-flex justify-content-between align-items-center">
+                                <small class="text-muted">Order #{{ order.id }}</small>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+                </div>
+            {% else %}
+                <div class="card border-0 shadow-sm rounded-4 p-5 text-center">
+                    <i class="fa-solid fa-box-open display-1 text-muted mb-4 opacity-50"></i>
+                    <h4 class="text-muted fw-bold">No Orders Yet</h4>
+                    <p class="text-secondary mb-4">You haven't made any purchases from the pharmacy.</p>
+                    <a href="{{ url_for('patient.stores') }}" class="btn btn-primary rounded-pill px-5 py-2 fw-medium shadow-sm">
+                        Start Shopping
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

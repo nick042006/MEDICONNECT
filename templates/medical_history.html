@@ -1,0 +1,136 @@
+{% extends 'base.html' %}
+{% block title %}Medical History - MediConnect{% endblock %}
+
+{% block content %}
+<div class="container py-5 mt-4">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-5" data-aos="fade-down">
+        <div class="mb-3 mb-md-0">
+            <h2 class="fw-bold mb-1">Medical History Timeline</h2>
+            <p class="text-muted mb-0">Your past records and health summary.</p>
+        </div>
+        <button class="btn btn-outline-primary rounded-pill px-4" onclick="window.print()">
+            <i class="fa-solid fa-download me-2"></i>Download PDF
+        </button>
+    </div>
+    <div class="row mb-5" data-aos="fade-up" data-aos-delay="100">
+        <div class="col-lg-5">
+            <div class="card premium-card border-0 h-100 shadow-sm">
+                <div class="card-body p-4 p-md-5">
+                    <div class="d-flex align-items-center mb-4">
+                        <div class="bg-success bg-opacity-10 text-success rounded-circle d-flex justify-content-center align-items-center me-3" style="width: 48px; height: 48px; font-size: 1.25rem;">
+                            <i class="fa-solid fa-cloud-arrow-up"></i>
+                        </div>
+                        <h5 class="fw-bold mb-0">Upload Report</h5>
+                    </div>
+                    <form action="{{ url_for('patient.upload_report') }}" method="POST" enctype="multipart/form-data">
+                        <div class="mb-3">
+                            <input type="text" name="title" class="form-control" placeholder="Report Title (e.g. Blood Test)" required>
+                        </div>
+                        <div class="mb-3">
+                            <input type="file" name="report_file" class="form-control" accept=".pdf,image/*" required>
+                        </div>
+                        <button type="submit" class="btn btn-success w-100 fw-bold rounded-pill shadow-sm"><i class="fa-solid fa-upload me-2"></i>Secure Upload</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-7">
+            <div class="card premium-card border-0 h-100 shadow-sm">
+                <div class="card-body p-4 p-md-5">
+                    <h5 class="fw-bold mb-4"><i class="fa-solid fa-folder-open text-primary me-2"></i>Your Encrypted Reports</h5>
+                    {% if reports %}
+                        <div class="table-responsive" style="max-height: 200px; overflow-y: auto;">
+                            <table class="table table-hover align-middle mb-0">
+                                <tbody>
+                                    {% for report in reports %}
+                                    <tr class="border-0">
+                                        <td class="border-0 py-3">
+                                            <div class="d-flex align-items-center">
+                                                <i class="fa-regular fa-file-pdf text-danger fs-4 me-3"></i>
+                                                <div>
+                                                    <p class="mb-0 fw-bold text-dark">{{ report.title }}</p>
+                                                    <small class="text-muted">{{ report.upload_date.strftime('%B %d, %Y') }}</small>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td class="border-0 text-end py-3">
+                                            <a href="{{ url_for('static', filename=report.file_path) }}" target="_blank" class="btn btn-light btn-sm rounded-pill px-3 shadow-none fw-medium text-primary"><i class="fa-solid fa-eye me-1"></i> View</a>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="p-4 bg-light rounded-4 text-center border border-light">
+                            <p class="text-muted small mb-0">You have no uploaded medical reports.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-12" data-aos="fade-up">
+            {% if appointments %}
+            <div class="timeline position-relative ps-4 ms-2 mt-4" style="border-left: 2px solid #E2E8F0;">
+                {% for appt in appointments %}
+                <div class="mb-5 position-relative">
+                    <span class="position-absolute bg-primary rounded-circle border border-4 border-white" style="width: 20px; height: 20px; left: -35px; top: 5px; box-shadow: 0 0 0 4px #F5F7FB;"></span>
+                    <div class="card premium-card border-0">
+                        <div class="card-body p-4 p-md-5">
+                            <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-3">
+                                <h5 class="fw-bold text-dark mb-2 mb-md-0">Consultation with {{ appt.doctor.name }}</h5>
+                                <span class="badge bg-light text-secondary border px-3 py-2 rounded-pill">{{ appt.date.strftime('%b %d, %Y') }}</span>
+                            </div>
+                            <p class="text-muted small mb-3"><i class="fa-solid fa-stethoscope me-2 text-primary"></i>{{ appt.doctor.specialization }}</p>
+                            
+                            {% if appt.status == 'Approved' or appt.status == 'Pending' %}
+                                <p class="text-muted"><i class="fa-solid fa-clipboard-check me-2 opacity-75"></i> Appointment marked as {{ appt.status }}.</p>
+                            {% endif %}
+
+                            {% if appt.prescriptions %}
+                            <div class="bg-primary bg-opacity-10 p-4 rounded-3 mt-4">
+                                <h6 class="fw-bold text-primary mb-3 small text-uppercase">Prescribed Medicines</h6>
+                                <ul class="list-unstyled mb-0">
+                                    {% for rx in appt.prescriptions %}
+                                    <li class="mb-2 d-flex align-items-start">
+                                        <i class="fa-solid fa-pills me-3 mt-1 text-primary opacity-75"></i> 
+                                        <div>
+                                            <strong class="d-block text-dark">{{ rx.medicine_name }}</strong>
+                                            <span class="small text-muted">{{ rx.dosage }} — {{ rx.timing }}</span>
+                                        </div>
+                                    </li>
+                                    {% endfor %}
+                                </ul>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="text-center py-5 bg-white shadow-sm rounded-4 text-muted">
+                <i class="fa-solid fa-file-excel fs-1 mb-3 opacity-50"></i>
+                <h5>No medical history found!</h5>
+                <p class="mb-0 small">Visit doctors and receive prescriptions to build your history.</p>
+            </div>
+            {% endif %}
+    </div>
+</div>
+</div>
+
+<style>
+/* For PDF Download */
+@media print {
+    body { background-color: #fff; }
+    .navbar, footer, button, .badge { display: none !important; }
+    .premium-card { box-shadow: none !important; border: 1px solid #ccc !important; break-inside: avoid; }
+    .timeline { border-left: 2px solid #ccc !important; }
+    .timeline > div > span { border-color: #fff !important; box-shadow: none !important; }
+}
+</style>
+{% endblock %}

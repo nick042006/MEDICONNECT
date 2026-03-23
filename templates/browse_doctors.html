@@ -1,0 +1,175 @@
+{% extends 'base.html' %}
+{% block title %}Browse Doctors - MediConnect{% endblock %}
+
+{% block content %}
+<!-- Premium CSS Enhancements -->
+<style>
+    .hero-section {
+        background: radial-gradient(circle at 10% 20%, rgb(239, 246, 255) 0%, rgb(255, 255, 255) 90%);
+        border-bottom: 1px solid rgba(0,0,0,0.05);
+    }
+    .doctor-card {
+        transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+        border: 1px solid rgba(0,0,0,0.05);
+        border-radius: 20px;
+    }
+    .doctor-card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 20px 40px rgba(0,0,0,0.08) !important;
+    }
+    .card-cover {
+        height: 140px;
+        background: linear-gradient(135deg, #0d6efd 0%, #0dcaf0 100%);
+        position: relative;
+    }
+    .card-cover::after {
+        content: '';
+        position: absolute;
+        top: 0; left: 0; right: 0; bottom: 0;
+        background: url('data:image/svg+xml;utf8,<svg width="40" height="40" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><g fill="%23ffffff" fill-opacity="0.1" fill-rule="evenodd"><circle cx="20" cy="20" r="2"/></g></svg>');
+    }
+    .avatar-wrapper {
+        margin-top: -60px;
+        position: relative;
+        z-index: 2;
+    }
+    .avatar-img {
+        width: 120px;
+        height: 120px;
+        object-fit: cover;
+        border: 4px solid #ffffff;
+        box-shadow: 0 8px 16px rgba(0,0,0,0.1);
+        background-color: #f8f9fa;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    .stats-box {
+        background-color: #f8f9fa;
+        border-radius: 12px;
+        padding: 12px;
+    }
+    body.dark-theme .stats-box {
+        background-color: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+    body.dark-theme .avatar-img {
+        background-color: var(--card-bg);
+        border-color: var(--card-bg);
+    }
+    body.dark-theme .doctor-card {
+        border-color: rgba(255, 255, 255, 0.05);
+    }
+    body.dark-theme .hero-section {
+        border-bottom-color: rgba(255, 255, 255, 0.05);
+    }
+    .rank-badge {
+        position: absolute;
+        top: 15px;
+        right: 15px;
+        z-index: 3;
+        font-weight: 600;
+        letter-spacing: 0.5px;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+    }
+    .star-rating i {
+        font-size: 0.95rem;
+    }
+</style>
+
+<!-- Hero Section -->
+<div class="hero-section py-5 mb-5">
+    <div class="container pb-3 pt-4 text-center">
+        <div class="col-lg-8 mx-auto" data-aos="fade-down">
+            <h1 class="display-4 fw-bolder text-dark mb-3" style="letter-spacing: -1px;">Find Your Specialist</h1>
+            <p class="lead text-secondary fw-normal">Discover top-ranked, highly reviewed medical professionals ready to provide exceptional care tailored to you.</p>
+        </div>
+    </div>
+</div>
+
+<div class="container pb-5">
+    <!-- Doctor Grid -->
+    <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-5 justify-content-center">
+        {% for data in doctors_data %}
+        {% set doc = data.doctor %}
+        <div class="col" data-aos="fade-up" data-aos-delay="{{ loop.index0 * 50 }}">
+            <div class="card h-100 doctor-card bg-white overflow-hidden shadow-sm">
+                
+                <!-- Card Cover -->
+                <div class="card-cover text-white">
+                    {% if doc.rank == 'Alpha' %}
+                        <span class="badge bg-warning text-dark rank-badge px-3 py-2 rounded-pill"><i class="fa-solid fa-crown me-1"></i>Alpha Tier</span>
+                    {% elif doc.rank == 'Beta' %}
+                        <span class="badge bg-light text-primary rank-badge px-3 py-2 rounded-pill"><i class="fa-solid fa-star me-1"></i>Beta Tier</span>
+                    {% else %}
+                        <span class="badge bg-secondary text-white rank-badge px-3 py-2 rounded-pill bg-opacity-75"><i class="fa-solid fa-medal me-1"></i>Gamma Tier</span>
+                    {% endif %}
+                </div>
+
+                <!-- Avatar -->
+                <div class="text-center avatar-wrapper">
+                    <div class="d-inline-block rounded-circle avatar-img overflow-hidden">
+                        {% if doc.profile_image and doc.profile_image != 'default_avatar.png' %}
+                            <img src="{{ url_for('static', filename='uploads/avatars/' + doc.profile_image) }}" alt="{{ doc.name }}" class="w-100 h-100" style="object-fit: cover;">
+                        {% else %}
+                            <div class="w-100 h-100 d-flex align-items-center justify-content-center text-primary fw-bolder" style="font-size: 3rem;">
+                                {{ doc.name[0] }}
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Body -->
+                <div class="card-body px-4 pt-3 pb-4 d-flex flex-column text-center">
+                    <h4 class="card-title fw-bolder text-dark mb-1">{{ doc.name }}</h4>
+                    <span class="text-primary fw-semibold mb-4 d-block">{{ doc.specialization }}</span>
+                    
+                    <!-- Stats Grid -->
+                    <div class="stats-box d-flex justify-content-around mb-4">
+                        <div class="text-start px-2 border-end border-secondary border-opacity-25 w-50">
+                            <span class="d-block text-muted small fw-medium mb-1"><i class="fa-solid fa-location-dot me-1 text-danger"></i>Location</span>
+                            <span class="fw-bold text-dark text-truncate d-block">{{ doc.city }}</span>
+                        </div>
+                        <div class="text-start px-3 w-50">
+                            <span class="d-block text-muted small fw-medium mb-1"><i class="fa-solid fa-briefcase-medical me-1 text-info"></i>Experience</span>
+                            <span class="fw-bold text-dark">{{ doc.experience }} Years</span>
+                        </div>
+                    </div>
+
+                    <!-- Review Stars -->
+                    <div class="mb-4 d-flex align-items-center justify-content-center gap-2">
+                        {% set full_stars = data.avg_rating|int %}
+                        {% set half_star = (data.avg_rating - full_stars) >= 0.5 %}
+                        {% set rating_text = '{:.1f}'.format(data.avg_rating) if data.avg_rating > 0 else 'New' %}
+                        
+                        <div class="text-warning star-rating">
+                            {% if data.avg_rating > 0 %}
+                                {% for _ in range(full_stars) %}<i class="fa-solid fa-star"></i>{% endfor %}
+                                {% if half_star %}<i class="fa-solid fa-star-half-stroke"></i>{% endif %}
+                            {% else %}
+                                <span class="text-muted small fst-italic">No reviews yet</span>
+                            {% endif %}
+                        </div>
+                        <span class="fw-bolder text-dark ms-1">{{ rating_text }}</span>
+                        <span class="text-muted small">({{ data.review_count }} reviews)</span>
+                    </div>
+
+                    <!-- Actions -->
+                    <div class="mt-auto">
+                        <a href="{{ url_for('patient.book_appointment') if current_user.is_authenticated else url_for('auth.login') }}" class="btn btn-outline-primary w-100 rounded-pill fw-bold border-2 py-2 btn-lg" style="font-size: 1rem;">
+                            Book Appointment
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <div class="col-12 text-center py-5 mt-5">
+            <div class="text-muted mb-3"><i class="fa-solid fa-user-doctor fs-1 opacity-50"></i></div>
+            <h4 class="text-muted fw-bold">No verified doctors available yet</h4>
+            <p class="text-secondary">Check back soon for new specialists in your area.</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

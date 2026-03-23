@@ -1,0 +1,306 @@
+{% extends 'base.html' %}
+{% block title %}Doctor Dashboard - MediConnect{% endblock %}
+
+{% block content %}
+<div class="container py-5 mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-5" data-aos="fade-down">
+        <div class="d-flex align-items-center gap-4">
+            <!-- Doctor Avatar with Upload Button -->
+            <div class="position-relative">
+                <div class="rounded-circle shadow-sm overflow-hidden border border-4 border-white"
+                    style="width: 85px; height: 85px; background-color: #f8f9fa;">
+                    {% if current_user.profile_image and current_user.profile_image != 'default_avatar.png' %}
+                    <img src="{{ url_for('static', filename='uploads/avatars/' + current_user.profile_image) }}"
+                        class="w-100 h-100" style="object-fit: cover;" alt="{{ current_user.name }}">
+                    {% else %}
+                    <div class="w-100 h-100 d-flex align-items-center justify-content-center text-primary fw-bold"
+                        style="font-size: 2rem;">
+                        {{ current_user.name[0] }}
+                    </div>
+                    {% endif %}
+                </div>
+                <button class="btn btn-sm btn-primary rounded-circle position-absolute bottom-0 end-0 shadow"
+                    data-bs-toggle="modal" data-bs-target="#uploadAvatarModal"
+                    style="width: 32px; height: 32px; padding: 0; transform: translate(10%, 10%);">
+                    <i class="fa-solid fa-camera small"></i>
+                </button>
+            </div>
+
+            <div>
+                <h2 class="fw-bold mb-1">Good Day, {{ current_user.name }}!</h2>
+                <p class="text-muted mb-0">Rank: <span class="badge bg-primary rounded-pill">{{ current_user.rank
+                        }}</span> | {{ current_user.specialization }} | <span class="text-warning fw-bold"><i
+                            class="fa-solid fa-star"></i> {{ avg_rating }}</span> <span class="small">({{ reviews|length
+                        }} reviews)</span></p>
+            </div>
+        </div>
+        
+    </div>
+
+    <!-- Stats Overview -->
+    <div class="row g-4 mb-4">
+        <div class="col-md-6" data-aos="fade-up">
+            <div class="card premium-card border-0 bg-primary text-white h-100">
+                <div class="card-body p-4 d-flex align-items-center">
+                    <div class="rounded-circle bg-white bg-opacity-25 d-flex justify-content-center align-items-center me-3"
+                        style="width: 60px; height: 60px;">
+                        <i class="fa-solid fa-calendar-check fs-4"></i>
+                    </div>
+                    <div>
+                        <h4 class="fw-bold mb-0" id="totalApptCount">{{ appointments|length }}</h4>
+                        <p class="mb-0 text-white-50">Total Appointments</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6" data-aos="fade-up" data-aos-delay="100">
+            <div
+                class="card premium-card border-0 bg-warning bg-opacity-10 border border-warning border-opacity-25 h-100">
+                <div class="card-body p-4 d-flex flex-column justify-content-center h-100">
+                    <h6 class="fw-bold text-warning mb-3">Today's Visits</h6>
+                    <div class="d-flex align-items-baseline">
+                        <h2 class="fw-bold text-dark mb-0 me-2">{{ today_appointments|length }}</h2>
+                        <span class="text-muted small">scheduled for today</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Advanced Analytics -->
+    <div class="row g-4 mb-5">
+        <div class="col-md-6" data-aos="fade-up" data-aos-delay="150">
+            <div class="card premium-card border-0 shadow-sm h-100">
+                <div class="card-body p-4">
+                    <h6 class="fw-bold text-dark mb-4">Appointment Status</h6>
+                    {% if appointments %}
+                    <div style="position: relative; height: 220px;">
+                        <canvas id="statusChart"></canvas>
+                    </div>
+                    {% else %}
+                    <div class="text-center text-muted py-5">
+                        <i class="fa-solid fa-chart-pie fs-1 mb-2 opacity-50"></i>
+                        <p class="small mb-0">No data available for chart</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6" data-aos="fade-up" data-aos-delay="200">
+            <div class="card premium-card border-0 shadow-sm h-100">
+                <div class="card-body p-4">
+                    <h6 class="fw-bold text-dark mb-4">Weekly Trend (Last 7 Days)</h6>
+                    {% if appointments %}
+                    <div style="position: relative; height: 220px;">
+                        <canvas id="trendChart"></canvas>
+                    </div>
+                    {% else %}
+                    <div class="text-center text-muted py-5">
+                        <i class="fa-solid fa-chart-line fs-1 mb-2 opacity-50"></i>
+                        <p class="small mb-0">No data available for chart</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Appointments Management -->
+    <div class="card premium-card border-0" data-aos="fade-up" data-aos-delay="100">
+        <div class="card-header bg-white border-0 pt-4 pb-0 px-4">
+            <h5 class="fw-bold mb-0">Appointments Management</h5>
+        </div>
+        <div class="card-body p-4">
+            {% if appointments %}
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light text-muted small text-uppercase">
+                        <tr>
+                            <th>Patient Name</th>
+                            <th>Date & Time</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for appt in appointments %}
+                        <tr>
+                            <td>
+                                <div class="d-flex align-items-center">
+                                    <div class="bg-secondary bg-opacity-10 text-secondary rounded-circle d-flex justify-content-center align-items-center me-3 fw-bold"
+                                        style="width: 40px; height: 40px;">
+                                        {{ appt.patient.name[0] }}
+                                    </div>
+                                    <p class="mb-0 fw-medium text-dark">{{ appt.patient.name }}</p>
+                                </div>
+                            </td>
+                            <td>
+                                <p class="mb-0 fw-medium text-secondary">{{ appt.date.strftime('%b %d, %Y') }}</p>
+                                <small class="text-muted">{{ appt.time.strftime('%I:%M %p') }}</small>
+                            </td>
+                            <td>
+                                {% if appt.status == 'Pending' %}
+                                <span class="badge bg-warning text-dark px-3 py-2 rounded-pill">Pending</span>
+                                {% elif appt.status == 'Approved' %}
+                                <span class="badge bg-success px-3 py-2 rounded-pill">Approved</span>
+                                {% else %}
+                                <span class="badge bg-danger px-3 py-2 rounded-pill">Rejected</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <div class="d-flex gap-1 flex-wrap">
+                                    {% if appt.status == 'Pending' %}
+                                    <a href="{{ url_for('doctor.manage_appointment', appointment_id=appt.id, action='Approved') }}"
+                                        class="btn btn-sm btn-success rounded-pill px-3 shadow-sm"><i
+                                            class="fa-regular fa-circle-check fw-bold"></i> Accept</a>
+                                    <a href="{{ url_for('doctor.manage_appointment', appointment_id=appt.id, action='Rejected') }}"
+                                        class="btn btn-sm btn-danger rounded-pill px-3 shadow-sm"><i
+                                            class="fa-regular fa-circle-xmark fw-bold"></i> Reject</a>
+                                    {% elif appt.status == 'Approved' %}
+                                    <a href="https://meet.jit.si/MediConnect_Consult_{{ appt.id }}" target="_blank"
+                                        class="btn btn-sm btn-success rounded-pill px-2 shadow-sm"><i
+                                            class="fa-solid fa-video"></i> Call</a>
+                                    <a href="{{ url_for('doctor.messages', patient_id=appt.patient.id) }}"
+                                        class="btn btn-sm btn-info text-white rounded-pill px-2 shadow-sm"><i
+                                            class="fa-regular fa-message"></i> Msg</a>
+                                    <a href="{{ url_for('doctor.patient_profile', patient_id=appt.patient.id) }}"
+                                        class="btn btn-sm btn-warning rounded-pill px-2 shadow-sm"><i
+                                            class="fa-solid fa-user-injured"></i> View Patient</a>
+                                    <a href="{{ url_for('doctor.prescribe', appointment_id=appt.id) }}"
+                                        class="btn btn-sm btn-primary rounded-pill px-2 shadow-sm"><i
+                                            class="fa-solid fa-file-prescription"></i> Prescribe</a>
+                                    {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="text-center py-5 bg-light rounded-4 border border-light">
+                <i class="fa-regular fa-folder-open text-muted fs-1 mb-3 opacity-50"></i>
+                <h5 class="text-muted">No appointments found</h5>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    // Simple animated counter for Dashboard stats
+    document.addEventListener("DOMContentLoaded", () => {
+        const countElement = document.getElementById("totalApptCount");
+        if (countElement) {
+            let target = parseInt(countElement.innerText);
+            if (target > 0) {
+                let current = 0;
+                let step = Math.max(1, Math.ceil(target / 20));
+                let timer = setInterval(() => {
+                    current += step;
+                    if (current >= target) {
+                        current = target;
+                        clearInterval(timer);
+                    }
+                    countElement.innerText = current;
+                }, 50);
+            }
+        }
+
+        {% if appointments %}
+        // Initialize Status Chart
+        const statusCtx = document.getElementById('statusChart');
+        if (statusCtx) {
+            new Chart(statusCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Pending', 'Approved', 'Rejected'],
+                    datasets: [{
+                        data: [
+                            parseInt('{{ status_counts["Pending"] if "Pending" in status_counts else 0 }}'),
+                            parseInt('{{ status_counts["Approved"] if "Approved" in status_counts else 0 }}'),
+                            parseInt('{{ status_counts["Rejected"] if "Rejected" in status_counts else 0 }}')
+                        ],
+                        backgroundColor: ['#ffc107', '#198754', '#dc3545'],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'right', labels: { boxWidth: 12, font: { size: 10 } } }
+                    },
+                    cutout: '70%'
+                }
+            });
+        }
+
+        // Initialize Trend Chart
+        const trendCtx = document.getElementById('trendChart');
+        if (trendCtx) {
+            new Chart(trendCtx, {
+                type: 'line',
+                data: {
+                    labels: {{ date_labels | safe }},
+        datasets: [{
+            label: 'Appointments',
+            data: {{ trend_data | safe }},
+        borderColor: '#0d6efd',
+        backgroundColor: 'rgba(13, 110, 253, 0.1)',
+        borderWidth: 2,
+        tension: 0.4,
+        fill: true,
+        pointBackgroundColor: '#0d6efd'
+                    }]
+                },
+        options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+            legend: { display: false }
+        },
+        scales: {
+            y: { beginAtZero: true, ticks: { stepSize: 1 } },
+            x: { grid: { display: false } }
+        }
+    }
+            });
+        }
+    {% endif %}
+    });
+</script>
+{% endblock %}
+
+{% block modals %}
+<!-- Upload Avatar Modal -->
+<div class="modal fade" id="uploadAvatarModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg rounded-4">
+            <div class="modal-header border-bottom-0 pb-0">
+                <h5 class="modal-title fw-bold">Update Profile Picture</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form action="{{ url_for('doctor.update_profile_image') }}" method="POST" enctype="multipart/form-data">
+                <div class="modal-body py-4">
+                    <div class="mb-3">
+                        <label for="profile_image" class="form-label text-muted small fw-medium">Select an image to
+                            upload (JPG, PNG)</label>
+                        <input class="form-control form-control-lg bg-light" type="file" id="profile_image"
+                            name="profile_image" accept="image/*">
+                    </div>
+                </div>
+                <div class="modal-footer border-top-0 pt-0">
+                    <button type="button" class="btn btn-light rounded-pill px-4"
+                        data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary rounded-pill px-4 shadow-sm">Save
+                        Image</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+<!-- Upload Avatar Modal -->
+
+{% endblock %}

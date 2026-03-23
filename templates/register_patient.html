@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+{% block title %}Patient Registration - MediConnect{% endblock %}
+
+{% block content %}
+<div class="container py-5 mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6" data-aos="fade-up">
+            <div class="card premium-card">
+                <div class="card-body p-5">
+                    <div class="text-center mb-4">
+                        <div class="icon-box bg-success bg-opacity-10 text-success mx-auto mb-3">
+                            <i class="fa-solid fa-user-plus"></i>
+                        </div>
+                        <h3 class="fw-bold">Patient Registration</h3>
+                        <p class="text-muted">Create your MediConnect account to book appointments and track your health.</p>
+                    </div>
+
+                    <form method="POST" action="{{ url_for('auth.register_patient') }}">
+                        <div class="mb-3">
+                            <label class="form-label fw-medium">Full Name</label>
+                            <input type="text" name="name" class="form-control" placeholder="John Doe" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-medium">Email Address</label>
+                            <input type="email" name="email" class="form-control" placeholder="john@example.com" required>
+                        </div>
+                        <div class="mb-4">
+                            <label class="form-label fw-medium">Password</label>
+                            <input type="password" name="password" class="form-control" placeholder="••••••••" required>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary w-100 py-2 rounded-pill fw-bold shadow-sm">
+                            Create Account
+                        </button>
+                    </form>
+
+                    <div class="text-center mt-4">
+                        <p class="text-muted small mb-0">Already have an account? <a
+                                href="{{ url_for('auth.login') }}?role=patient"
+                                class="text-primary text-decoration-none fw-medium">Login here</a></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
